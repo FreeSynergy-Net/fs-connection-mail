@@ -177,7 +177,9 @@ async fn answer<W: AsyncWrite + Unpin>(out: &mut W, line: &str, script: &Script)
 }
 
 pub async fn start(script: Script) -> FakeImap {
-    let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+    // Listen where "localhost" resolves first: the clients connect to that name, and on Windows a
+    // refused first address (::1 against a 127.0.0.1-only listener) costs seconds before the next is tried.
+    let listener = TcpListener::bind(("localhost", 0)).await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let (acceptor, certificate) = tls();
     let commands = Arc::new(Mutex::new(vec![]));
