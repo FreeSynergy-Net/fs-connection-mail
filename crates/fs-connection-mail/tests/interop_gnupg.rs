@@ -6,6 +6,8 @@
 //! Run: `TMPDIR=<short dir> cargo test -p fs-connection-mail --test interop_gnupg -- --ignored --nocapture
 //! --test-threads=1`. Skips with a message if gpg is missing. The assertions pin `GnuPG` 2.4.9 of Fedora 45:
 //! failing with another build means `DESIGN.md` is out of date, not that the code broke.
+// Linux and macOS only: the helper drives gpg and sets Unix file modes (Windows runs the other tests).
+#![cfg(unix)]
 
 mod common;
 #[path = "common/gpg.rs"]
