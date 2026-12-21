@@ -9,3 +9,4 @@
 - [ ] Files over 200 lines (check_rust_rules warnings, 24): split when touched.
 - [ ] Move the first-slice branch to `main` after review.
 - [ ] 21.12. Mail connection move from legacy messages · Move fs-messages-mail (12,533 lines) onto the new repository on the old pins, one move at a time; the overlap with the signing repository is checked first
+- [ ] 21.12. Mail connection initial slice has no main · The initial slice branch must become main from its first slice head.
