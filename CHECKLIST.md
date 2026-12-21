@@ -8,3 +8,4 @@
 - [ ] Not a module yet: implement the ONE module trait or extend a base (CLAUDE.md §7a.5) after the provider contract exists.
 - [ ] Files over 200 lines (check_rust_rules warnings, 24): split when touched.
 - [ ] Move the first-slice branch to `main` after review.
+- [ ] 21.12. Mail connection move from legacy messages · Move fs-messages-mail (12,533 lines) onto the new repository on the old pins, one move at a time; the overlap with the signing repository is checked first
