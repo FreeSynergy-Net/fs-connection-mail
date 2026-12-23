@@ -9,3 +9,4 @@
 - [ ] Files over 200 lines (check_rust_rules warnings, 24): split when touched.
 - [ ] Move the first-slice branch to `main` after review.
 - [ ] 21.12. Mail connection move from legacy messages · Move fs-messages-mail (12,533 lines) onto the new repository on the old pins, one move at a time; the overlap with the signing repository is checked first
+- [ ] 23.12. Move 6 catch-up is not a pin round here: this repo depends by git rev on `fs-message` (fs-module-message 0.0.1, frozen core) and by git tag on the old names `fs-objects` 0.0.6 / `fs-interfaces` 0.0.27. It moves to the registry (`fs-kernel-types` 0.2.5, `fs-kernel-interfaces` 0.8.6, `fs-objects` 0.5.1) together with the switch to the message contract crate (fs-module-message 0.2) as a port with its own rows, after the message natives release; then `fs-release pin-deps` for the minimums.
