@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_interfaces::provider::Capabilities;
+use fs_kernel_interfaces::provider::Capabilities;
 use fs_message::{
     EncryptionPlan, FetchBatch, MessengerConfig, Outgoing, Provider, ProviderCursor,
     Result as CoreResult, SendReceipt,

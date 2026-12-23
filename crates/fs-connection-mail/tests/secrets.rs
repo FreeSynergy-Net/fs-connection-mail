@@ -4,6 +4,8 @@
 #[path = "common/forge.rs"]
 mod forge;
 
+#[path = "common/owned.rs"]
+mod owned;
 use std::sync::Arc;
 
 use forge::{files_of, holds_any, key, secret_needles};
@@ -22,13 +24,11 @@ const ME: &str = "me@example.org";
 const PEER: &str = "peer@example.org";
 
 fn encrypted() -> OpenOptions {
-    OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![7; 32],
-        }))),
-        ..OpenOptions::default()
-    }
+    OpenOptions::default()
+        .with_owner(owned::owner())
+        .with_key_provider(Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, vec![7; 32]).unwrap(),
+        )))
 }
 
 /// The whole log, as far as the store's API shows it: `Debug` and JSON of every activity.
@@ -43,7 +43,7 @@ async fn whole_log(store: &TursoStore) -> Vec<u8> {
 
 #[tokio::test]
 async fn the_secret_key_is_in_no_activity_and_no_event_and_public_peers_may_be() {
-    let store = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store = Arc::new(owned::memory_store().await);
     let mut events = Store::subscribe(store.as_ref());
     let keys = FsKeyStore::open(store.clone(), "me");
     let (first, first_rpgp) = key(ME);
@@ -77,7 +77,7 @@ async fn the_secret_key_is_in_no_activity_and_no_event_and_public_peers_may_be()
 #[tokio::test]
 async fn the_log_check_can_find_a_secret_on_the_logged_path() {
     use base64::Engine as _;
-    let store = TursoStore::open_in_memory().await.unwrap();
+    let store = owned::memory_store().await;
     let (_, rpgp) = key(ME);
     let needles = secret_needles(&rpgp);
     let whole = std::str::from_utf8(&needles[2]).unwrap();
@@ -127,10 +127,9 @@ async fn the_raw_file_of_an_encrypted_store_holds_no_secret() {
 #[tokio::test]
 async fn the_file_check_can_find_a_secret_in_a_store_that_opted_out() {
     let dir = tempfile::tempdir().unwrap();
-    let options = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    };
+    let options = OpenOptions::default()
+        .with_owner(owned::owner())
+        .with_sensitive_unencrypted();
     let store = Arc::new(
         TursoStore::open_with(dir.path().join("k.db"), options)
             .await
@@ -149,7 +148,11 @@ async fn the_file_check_can_find_a_secret_in_a_store_that_opted_out() {
 #[tokio::test]
 async fn a_plain_store_refuses_a_secret_key() {
     let dir = tempfile::tempdir().unwrap();
-    let plain = Arc::new(TursoStore::open(dir.path().join("p.db")).await.unwrap());
+    let plain = Arc::new(
+        TursoStore::open_with(dir.path().join("p.db"), owned::plain_options())
+            .await
+            .unwrap(),
+    );
     let (secret, rpgp) = key(ME);
     assert!(FsKeyStore::open_turso(plain.clone(), "me").is_err());
     let keys = FsKeyStore::open(plain, "me");

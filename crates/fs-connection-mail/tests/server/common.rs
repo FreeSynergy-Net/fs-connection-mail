@@ -1,5 +1,7 @@
 //! The harness: one person with real encrypted stores, the core's `Draft.send` and a real server.
 
+#[path = "../common/owned.rs"]
+pub mod owned;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -56,13 +58,11 @@ impl MailFetch for Counting {
 }
 
 fn encrypted() -> OpenOptions {
-    OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![7; 32],
-        }))),
-        ..OpenOptions::default()
-    }
+    OpenOptions::default()
+        .with_owner(owned::owner())
+        .with_key_provider(Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, vec![7; 32]).unwrap(),
+        )))
 }
 
 /// One person with an encrypted store on disk, the core and a provider on the real server.

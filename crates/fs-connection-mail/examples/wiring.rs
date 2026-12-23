@@ -10,6 +10,16 @@ use fs_connection_mail::{Endpoint, MailIdentity, MailProvider, Password, TlsTrus
 use fs_message::Provider;
 use fs_objects::{Cipher, EncryptionKey, OpenOptions, StaticKeyProvider, TursoStore};
 
+/// The person whose store this is (a real program takes the signed-in person).
+fn owner() -> fs_objects::PersonRef {
+    use fs_kernel_types::BasicValue as _;
+    fs_objects::PersonRef {
+        id: fs_kernel_types::Reference::parse("https://local.invalid/me").expect("a valid IRI"),
+        art: fs_kernel_types::PersonArt::Person,
+        abzug: None,
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let address = "me@example.org";
@@ -32,13 +42,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let dir = tempfile::tempdir()?;
-    let options = OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![7; 32], // A real program takes this from the key vault (ADR 0024).
-        }))),
-        ..OpenOptions::default()
-    };
+    let options = OpenOptions::default()
+        .with_owner(owner())
+        .with_key_provider(Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, vec![7; 32]).unwrap(),
+        )));
     let store = TursoStore::open_with(dir.path().join("keys.db"), options).await?;
     let keys = Arc::new(FsKeyStore::open_turso(
         Arc::new(store),

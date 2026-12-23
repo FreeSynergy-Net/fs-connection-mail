@@ -15,10 +15,10 @@ rust-version.workspace = true
 test-trust = []
 
 [dependencies]
-# Core types of the message module, by git rev (dev pin until the next module tag).
-fs-message = { git = "https://github.com/FreeSynergy-Net/fs-module-message.git", version = "0.0.1", rev = "88b07fea1d29b116084835c894502c1baa35b91b" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-kernel-objects.git", version = "0.0.6", tag = "v0.0.6" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", version = "0.0.27", tag = "v0.0.27" }
+# Core types of the message module and the kernel, from the registry (move 6 catch-up).
+fs-message = { version = "0.2", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 
 # Pinned exactly (ADR 0018): Stalwart moved calcard, jmap-tools and sieve to AGPL in Oct 2026. These
 # two are still "Apache-2.0 OR MIT"; an update must re-check the licence by hand.
@@ -49,10 +49,11 @@ tracing = "0.1"
 zeroize = "1"
 
 [dev-dependencies]
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The test-only trust option, for the tests against the self-signed server.
 fs-connection-mail = { path = ".", features = ["test-trust"] }
 # `MessengerRepo::open` on an in-memory store, for the offline tests.
-fs-message = { git = "https://github.com/FreeSynergy-Net/fs-module-message.git", version = "0.0.1", rev = "88b07fea1d29b116084835c894502c1baa35b91b", features = ["test-support"] }
+fs-message = { version = "0.2", registry = "freesynergy", features = ["test-support"] }
 http = "1"
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring", "pem"] }
 tempfile = "3"

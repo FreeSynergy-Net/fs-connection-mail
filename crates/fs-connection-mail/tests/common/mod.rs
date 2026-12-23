@@ -3,6 +3,8 @@
 
 #![allow(dead_code)] // each test file uses a different subset
 
+pub mod owned;
+
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -17,7 +19,7 @@ use fs_connection_mail::{MailError, MailIdentity, MailProvider};
 use fs_message::{
     AccountSetup, Messenger as _, MessengerConfig, MessengerRepo, Provider as _, RawMessage,
 };
-use fs_objects::{ObjectId, Store, TursoStore};
+use fs_objects::{ObjectId, Store};
 
 /// Mails to deliver, once each, and what was submitted.
 #[derive(Default)]
@@ -109,7 +111,7 @@ async fn person_on(address: &str, keys: Arc<dyn KeyStore>, limit: Option<usize>)
 }
 
 async fn real_keys() -> Arc<dyn KeyStore> {
-    let store = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store = Arc::new(owned::memory_store().await);
     Arc::new(FsKeyStore::open(store, "https://local.invalid/me"))
 }
 
@@ -179,7 +181,7 @@ pub async fn deliver(p: &Offline, raw: &[u8]) -> RawMessage {
 
 /// The real core over a real store, with this person's provider.
 pub async fn core_with(p: &Offline) -> (MessengerRepo, ObjectId) {
-    let store: Arc<dyn Store> = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store: Arc<dyn Store> = Arc::new(owned::memory_store().await);
     let repo = MessengerRepo::open(store, MessengerConfig::new("https://local.invalid/me"))
         .await
         .unwrap();

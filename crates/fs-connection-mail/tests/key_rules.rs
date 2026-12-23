@@ -14,7 +14,7 @@ use fs_objects::{Cipher, EncryptionKey, OpenOptions, StaticKeyProvider, TursoSto
 const PEER: &str = "peer@example.org";
 
 async fn store() -> Arc<dyn KeyStore> {
-    let store = Arc::new(TursoStore::open_in_memory().await.unwrap());
+    let store = Arc::new(common::owned::memory_store().await);
     Arc::new(FsKeyStore::open(store, "https://local.invalid/me"))
 }
 
@@ -161,7 +161,11 @@ async fn a_proof_rotates_and_a_stale_offer_cannot_turn_it_back() {
 #[tokio::test]
 async fn keys_do_not_go_into_a_plain_store_and_survive_a_restart_in_an_encrypted_one() {
     let dir = tempfile::tempdir().unwrap();
-    let plain = Arc::new(TursoStore::open(dir.path().join("plain.db")).await.unwrap());
+    let plain = Arc::new(
+        TursoStore::open_with(dir.path().join("plain.db"), common::owned::plain_options())
+            .await
+            .unwrap(),
+    );
     assert!(
         FsKeyStore::open_turso(plain.clone(), "me").is_err(),
         "refused outright"
@@ -177,12 +181,12 @@ async fn keys_do_not_go_into_a_plain_store_and_survive_a_restart_in_an_encrypted
     );
 
     let path = dir.path().join("enc.db");
-    let open = || OpenOptions {
-        key_provider: Some(Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: vec![7; 32],
-        }))),
-        ..OpenOptions::default()
+    let open = || {
+        OpenOptions::default()
+            .with_owner(common::owned::owner())
+            .with_key_provider(Arc::new(StaticKeyProvider::new(
+                EncryptionKey::new(Cipher::Aes256Gcm, vec![7; 32]).unwrap(),
+            )))
     };
     {
         let enc = Arc::new(TursoStore::open_with(&path, open()).await.unwrap());
